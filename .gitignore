@@ -10,3 +10,5 @@ playwright-report/
 *.key
 *.pfx
 .wrangler/
+dist/
+artifacts/
