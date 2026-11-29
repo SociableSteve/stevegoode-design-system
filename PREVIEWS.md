@@ -1,6 +1,6 @@
 # Pull request Storybook previews
 
-The preview workflow runs after successful **Design system checks** for a same-repository PR targeting `main`. It consumes the exact `storybook-static` artifact from that CI run and uses the trusted default-branch Wrangler config and lockfile. No pull request code or downloaded site JavaScript is executed with deployment credentials. Fork PRs do not receive previews. The latest open PR head must match the CI run; stale or closed PRs are skipped. Cloudflare Preview `pr-N` is separate from production and is deleted after merge or closure. These previews are public; never include private content.
+The preview workflow runs after successful **Design system checks** for a same-repository PR targeting `main`. It consumes the exact `storybook-static` artifact from that CI run and uses the trusted default-branch Wrangler config and lockfile. No pull request code or downloaded site JavaScript is executed with deployment credentials. Fork PRs do not receive previews. The latest open PR head must match the CI run; state is rechecked immediately before deployment and link publication. Cloudflare Preview `pr-N` is separate from production and is deleted after merge, closure, or retargeting away from `main`. Cleanup is dispatched to trusted `main` even when the PR target changes, and rechecks eligibility before deletion. The per-PR queue preserves pending cleanup runs. These previews are public; never include private content.
 
 ## Enable
 
