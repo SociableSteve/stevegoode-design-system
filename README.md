@@ -1,6 +1,6 @@
 # Steve Goode design system
 
-React/TypeScript component library and Storybook for Steve Goode's independent engineering knowledge platform. See the [design principles](DESIGN.md). No deployment or package publication is configured. The source is shared for inspection; a reuse licence has not yet been selected.
+React/TypeScript component library and Storybook for Steve Goode's independent engineering knowledge platform. See the [design principles](DESIGN.md) and [live Storybook](https://design.stevegoode.dev). The source is shared for inspection; a reuse licence has not yet been selected.
 
 ## Run locally
 
@@ -40,9 +40,34 @@ Run `npm.cmd run format` to apply formatting and review the resulting diff. Chan
 
 ## Structure
 
+### Consuming the design system
+
+`npm run test:package` builds and tests an installable ESM package with TypeScript declarations and a CSS export. The archive contains only the component distribution and documentation, not Storybook, test infrastructure or development dependencies. React and React DOM are peer dependencies so the application owns its React runtime.
+
+Once the versioned draft release has been reviewed and published, install its exact archive URL (example for v0.6.0):
+
+```sh
+npm install https://github.com/SociableSteve/stevegoode-design-system/releases/download/v0.6.0/stevegoode-design-system-0.6.0.tgz
+```
+
+```tsx
+import { Button, Theme } from '@stevegoode/design-system';
+import '@stevegoode/design-system/styles.css';
+
+export function Example() {
+  return (
+    <Theme domain="ai" appearance="system">
+      <Button>Start</Button>
+    </Theme>
+  );
+}
+```
+
+Use the `engineer` domain for the engineering site. Keep the consumer lockfile committed and update the exact release URL through a reviewed dependency PR. The package remains private in npm metadata; no npm registry publication or implied reuse licence.
+
 ### Release process
 
-The version in `package.json` is the source of truth. For a release-worthy change, run `npm.cmd version patch --no-git-tag-version` (or `minor`/`major` for the appropriate scope) and include both manifests in the pull request. After merging into `main`, successful quality and dependency checks prepare a GitHub draft release for the version, targeting the tested commit. Existing releases are left unchanged. Review the generated notes and intended commit, then publish the draft deliberately. No npm package or website is published by this workflow; a reuse licence is still pending. While the package is at version 0.x, breaking changes should be documented explicitly.
+The version in `package.json` is the source of truth. For a release-worthy change, run `npm.cmd version patch --no-git-tag-version` (or `minor`/`major` for the appropriate scope) and include both manifests in the pull request. After merging into `main`, successful quality and dependency checks prepare a GitHub draft release for the version, targeting the tested commit and attaching the same verified package archive from CI. Existing releases are left unchanged. Review the generated notes, asset and intended commit, then publish the draft deliberately. No npm registry publication is enabled; a reuse licence is still pending. While the package is at version 0.x, breaking changes should be documented explicitly.
 
 ### Storybook hosting
 
