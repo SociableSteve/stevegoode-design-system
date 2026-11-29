@@ -23,6 +23,10 @@ assert.deepEqual(
 );
 
 const consumer = mkdtempSync(resolve('artifacts', 'consumer-'));
+writeFileSync(
+  join(consumer, 'package.json'),
+  JSON.stringify({ name: 'package-consumer', private: true, type: 'module' }),
+);
 const installed = join(consumer, 'node_modules', '@stevegoode', 'design-system');
 mkdirSync(installed, { recursive: true });
 execFileSync('tar', ['-xf', archive, '-C', installed, '--strip-components=1']);
@@ -35,9 +39,14 @@ execFileSync(
     String.raw`
   import assert from 'node:assert/strict';
   import { readFileSync } from 'node:fs';
+  import { resolve } from 'node:path';
+  import { fileURLToPath } from 'node:url';
   import { createElement } from 'react';
   import { renderToStaticMarkup } from 'react-dom/server';
   import { Theme, Button } from '@stevegoode/design-system';
+  const installed = resolve('node_modules/@stevegoode/design-system');
+  assert.equal(fileURLToPath(import.meta.resolve('@stevegoode/design-system')), resolve(installed, 'dist/index.js'));
+  assert.equal(fileURLToPath(import.meta.resolve('@stevegoode/design-system/styles.css')), resolve(installed, 'dist/styles.css'));
   const html = renderToStaticMarkup(createElement(Theme, { domain: 'engineer' }, createElement(Button, null, 'Hello')));
   assert.match(html, /data-domain="engineer"/);
   assert.match(html, /<button[^>]*>Hello<\/button>/);
