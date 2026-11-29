@@ -4,11 +4,18 @@ on:
     workflows: ['Design system checks']
     types: [completed]
   pull_request_target:
-    types: [closed]
+    types: [closed, edited]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Closed or retargeted PR to clean up
+        required: true
+        type: string
 permissions: {}
 concurrency:
-  group: storybook-preview-${{ github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number || github.run_id }}
+  group: storybook-preview-${{ github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number || inputs.pr_number || github.run_id }}
   cancel-in-progress: false
+  queue: max
 jobs:
   preview:
     if: >-
@@ -64,15 +71,25 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -f storybook-static/index.html
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,headRefOid,isCrossRepository,baseRefName)
+          if ! jq -e --arg sha "$HEAD_SHA" '.state == "OPEN" and .headRefOid == $sha and (.isCrossRepository | not) and .baseRefName == "main"' <<< "$pr" >/dev/null; then
+            echo 'Skipping stale preview.'
+            exit 0
+          fi
           result=$(npm exec -- wrangler preview --name "pr-$PR_NUMBER" --worker-name stevegoode-design-system --ignore-base-config --json --message "$HEAD_SHA")
           url=$(jq -er '.preview.urls[0] | select(type == "string" and startswith("https://"))' <<< "$result")
           [[ "$url" =~ ^https://[a-z0-9.-]+\.workers\.dev/?$ ]]
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Publish preview link
-        if: steps.current.outputs.active == 'true'
+        if: steps.deploy.outputs.url != ''
         env:
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
         run: |
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,headRefOid,isCrossRepository,baseRefName)
+          if ! jq -e --arg sha "$HEAD_SHA" '.state == "OPEN" and .headRefOid == $sha and (.isCrossRepository | not) and .baseRefName == "main"' <<< "$pr" >/dev/null; then
+            echo 'PR changed during deployment; skipping link publication.'
+            exit 0
+          fi
           marker='<!-- storybook-preview -->'
           body=$(printf '%s\n**Storybook preview:** %s\n\nVerified commit: `%s`' "$marker" "$PREVIEW_URL" "$HEAD_SHA")
           existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- storybook-preview -->"))) | .id' | head -n 1)
@@ -82,12 +99,30 @@ jobs:
             gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body"
           fi
           printf 'Preview: %s\n' "$PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
-  cleanup:
+  request-cleanup:
     if: >-
       vars.DEPLOY_STORYBOOK_PREVIEWS == 'true' &&
       github.event_name == 'pull_request_target' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.base.ref == 'main'
+      (github.event.action == 'closed' ||
+      (github.event.action == 'edited' && github.event.changes.base.ref.from == 'main' && github.event.pull_request.base.ref != 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Request cleanup on trusted main
+        run: |
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          gh workflow run storybook-preview.yml --repo "$GITHUB_REPOSITORY" --ref main -f "pr_number=$PR_NUMBER"
+  cleanup:
+    if: >-
+      vars.DEPLOY_STORYBOOK_PREVIEWS == 'true' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: storybook-preview
@@ -95,32 +130,37 @@ jobs:
       contents: read
       pull-requests: read
     env:
-      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_NUMBER: ${{ inputs.pr_number }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Verify PR remains closed
-        id: closed
+      - name: Verify PR is eligible for cleanup
+        id: eligible
         run: |
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
-          state=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state --jq .state)
-          if [[ "$state" == 'CLOSED' || "$state" == 'MERGED' ]]; then
-            echo 'closed=true' >> "$GITHUB_OUTPUT"
-          fi
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,isCrossRepository,baseRefName)
+          eligible=$(jq -r '(.isCrossRepository | not) and (.state != "OPEN" or .baseRefName != "main")' <<< "$pr")
+          echo "cleanup=$eligible" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
-        if: steps.closed.outputs.closed == 'true'
+        if: steps.eligible.outputs.cleanup == 'true'
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
-        if: steps.closed.outputs.closed == 'true'
+        if: steps.eligible.outputs.cleanup == 'true'
         with:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci
-        if: steps.closed.outputs.closed == 'true'
-      - name: Delete only the closed PR preview
-        if: steps.closed.outputs.closed == 'true'
+        if: steps.eligible.outputs.cleanup == 'true'
+      - name: Delete only an ineligible PR preview
+        if: steps.eligible.outputs.cleanup == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: npm exec -- wrangler preview delete --name "pr-$PR_NUMBER" --worker-name stevegoode-design-system --skip-confirmation
+        run: |
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,isCrossRepository,baseRefName)
+          if ! jq -e '(.isCrossRepository | not) and (.state != "OPEN" or .baseRefName != "main")' <<< "$pr" >/dev/null; then
+            echo 'PR is eligible for previews again; skipping cleanup.'
+            exit 0
+          fi
+          npm exec -- wrangler preview delete --name "pr-$PR_NUMBER" --worker-name stevegoode-design-system --skip-confirmation
