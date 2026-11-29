@@ -1,0 +1,8 @@
+node_modules/
+storybook-static/
+*.tsbuildinfo
+.env
+.env.*
+*.pem
+*.key
+*.pfx
