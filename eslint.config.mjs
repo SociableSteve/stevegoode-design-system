@@ -4,7 +4,16 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import prettier from 'eslint-config-prettier';
 
 export default [
-  { ignores: ['node_modules/**', 'storybook-static/**', 'coverage/**', 'test-results/**'] },
+  {
+    ignores: [
+      'node_modules/**',
+      'storybook-static/**',
+      'coverage/**',
+      'test-results/**',
+      'dist/**',
+      'artifacts/**',
+    ],
+  },
   { ...js.configs.recommended, files: ['**/*.{js,mjs,cjs,ts,tsx}'] },
   ...tseslint.configs.recommended,
   {
