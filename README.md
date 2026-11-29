@@ -8,8 +8,12 @@ From this repository root in PowerShell (Node 22.12+):
 
 ```powershell
 npm.cmd ci
+npm.cmd exec playwright install chromium
+npm.cmd run lint
+npm.cmd run format:check
 npm.cmd test
 npm.cmd run typecheck
+npm.cmd run test:coverage
 npm.cmd run storybook
 ```
 
@@ -21,10 +25,18 @@ Live review and follow-up in Chrome, 29 November: fixed the homepage heading ord
 
 ## Repeatable quality review
 
-1. Run `npm.cmd test`, `npm.cmd run typecheck` and `npm.cmd run build-storybook`.
+1. Run `npm.cmd run lint`, `npm.cmd run format:check`, `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run test:coverage` and `npm.cmd run build-storybook`.
 2. In Storybook, open **Quality / Theme and viewport matrix**. Run all six fixed combinations in Canvas; the play function checks visible content, accessible error descriptions and horizontal overflow, and the Accessibility panel runs an axe scan. Inspect the visual layout separately. Use toolbar viewports on other stories for additional width coverage.
 3. Open **Patterns / Example planner / Validation And Reset** and review the Interactions panel. The play function checks empty input, successful completion and reset. Button, text field, appearance and homepage stories also include play assertions.
-4. Before v1, review representative layouts against the design rubric, including keyboard-only operation, text zoom/reflow, print and cross-browser/assistive technology checks. CI browser automation is not configured yet; Storybook play tests are executable in the live Canvas.
+4. Before v1, review representative layouts against the design rubric, including keyboard-only operation, text zoom/reflow, print and cross-browser/assistive technology checks. The Vitest addon runs story play functions and accessibility checks in Chromium; the viewport stories remain useful for visual review in the full Storybook UI.
+
+## Engineering baseline
+
+CI runs lint, formatting, token tests, type checking, browser story tests and the static build. Coverage and JUnit output are retained as CI artefacts; CI requires at least 90% line, statement, function and branch coverage for the component source. Coverage is not a measure of test quality or accessibility conformance. A separate audit job fails for high or critical dependency findings. Weekly Dependabot updates are reviewed through pull requests, not automatically merged. The `storybook-static` artefact is the deployable output; no production deployment is enabled yet.
+
+The initial baseline on 29 November 2026 was 52 passing browser stories across 19 files, with 100% statements, functions and lines and 98.76% branches. The audit gate passed; four moderate findings remain for review. See the [baseline CI run](https://github.com/SociableSteve/stevegoode-design-system/actions/runs/46273815773). Use the CI summary, JUnit/coverage artefacts, and PR checklist to record regressions and prioritise improvements. Revisit the threshold when real component complexity or coverage changes, rather than weakening it to make a failing run pass.
+
+Run `npm.cmd run format` to apply formatting and review the resulting diff. Changes should use pull requests and pass the `checks` and `dependency-audit` jobs before merge. The pull request template records outcome, evidence and outstanding risks. A green automated accessibility report does not establish complete WCAG conformance.
 
 ## Structure
 
