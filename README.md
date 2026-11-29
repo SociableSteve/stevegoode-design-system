@@ -40,6 +40,12 @@ Run `npm.cmd run format` to apply formatting and review the resulting diff. Chan
 
 ## Structure
 
+### Release process
+
+The version in `package.json` is the source of truth. For a release-worthy change, run `npm.cmd version patch --no-git-tag-version` (or `minor`/`major` for the appropriate scope) and include both manifests in the pull request. After merging into `main`, successful quality and dependency checks prepare a GitHub draft release for the version, targeting the tested commit. Existing releases are left unchanged. Review the generated notes and intended commit, then publish the draft deliberately. No npm package or website is published by this workflow; a reuse licence is still pending. While the package is at version 0.x, breaking changes should be documented explicitly.
+
+### Source layout
+
 - `src/styles.css`: semantic CSS tokens, theme handling, layout and component styles.
 - `src/components.tsx`: reusable components and isolated example planner; `src/index.ts` is the export surface.
 - `src/*.stories.tsx`: foundations, controls, evidence patterns and representative layouts.
