@@ -17,5 +17,6 @@ export default [
     },
   },
   { files: ['tests/**/*.mjs'], languageOptions: { globals: { URL: 'readonly' } } },
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly' } } },
   prettier,
 ];

@@ -32,7 +32,9 @@ Live review and follow-up in Chrome, 29 November: fixed the homepage heading ord
 
 ## Engineering baseline
 
-CI runs lint, formatting, token tests, type checking, browser story tests and the static build. Coverage and JUnit output are retained as CI artefacts; establish a measured baseline before choosing a coverage threshold. A separate audit job fails for high or critical dependency findings. Weekly Dependabot updates are reviewed through pull requests, not automatically merged. The `storybook-static` artefact is the deployable output; no production deployment is enabled yet.
+CI runs lint, formatting, token tests, type checking, browser story tests and the static build. Coverage and JUnit output are retained as CI artefacts; CI requires at least 90% line, statement, function and branch coverage for the component source. Coverage is not a measure of test quality or accessibility conformance. A separate audit job fails for high or critical dependency findings. Weekly Dependabot updates are reviewed through pull requests, not automatically merged. The `storybook-static` artefact is the deployable output; no production deployment is enabled yet.
+
+The initial baseline on 29 November 2026 was 52 passing browser stories across 19 files, with 100% statements, functions and lines and 98.76% branches. The audit gate passed; four moderate findings remain for review. See the [baseline CI run](https://github.com/SociableSteve/stevegoode-design-system/actions/runs/46273815773). Use the CI summary, JUnit/coverage artefacts, and PR checklist to record regressions and prioritise improvements. Revisit the threshold when real component complexity or coverage changes, rather than weakening it to make a failing run pass.
 
 Run `npm.cmd run format` to apply formatting and review the resulting diff. Changes should use pull requests and pass the `checks` and `dependency-audit` jobs before merge. The pull request template records outcome, evidence and outstanding risks. A green automated accessibility report does not establish complete WCAG conformance.
 

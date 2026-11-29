@@ -20,6 +20,7 @@ export default defineConfig({
       include: ['src/components.tsx', 'src/index.ts'],
       reporter: ['text', 'html', 'json-summary', 'lcov'],
       reportsDirectory: 'coverage',
+      thresholds: { lines: 90, functions: 90, statements: 90, branches: 90 },
     },
   },
 });
