@@ -5,7 +5,7 @@ The preview workflow runs after successful **Design system checks** for a same-r
 ## Enable
 
 1. Create a separate GitHub environment named `storybook-preview`, restricted to the `main` branch. Store a dedicated Cloudflare Workers Scripts Edit API token scoped to the account as `CLOUDFLARE_API_TOKEN` (secret) and the account ID as `CLOUDFLARE_ACCOUNT_ID` (variable). Do not reuse the production environment credentials; token rights are still account-level.
-2. Merge the preview workflow, then set the **repository** variable `DEPLOY_STORYBOOK_PREVIEWS` to `true`. The existing production opt-in is unchanged.
+2. Merge the preview workflow, then set the **repository** variable `DEPLOY_STORYBOOK_PREVIEWS` to `true`. The existing production opt-in is unchanged. A successful production deployment with `preview_urls: true` must have activated the workers.dev preview host before testing PR previews. This also enables public Worker version URLs; the Storybook is public.
 3. On an open same-repo PR, rerun Design system checks. After both checks pass, verify the Storybook preview workflow and its single PR comment. Open the preview and confirm the production URL is unchanged. Update the PR to check the URL is stable, then close/merge and verify Cloudflare deleted only that preview.
 
 If deployment fails, review the workflow run without printing credentials. Cleanup failures (including a missing preview) remain visible; check the exact PR preview in Cloudflare and retry if necessary. Disable future previews by clearing the repository variable; existing previews remain until explicitly deleted, so complete cleanup before disabling. Never delete the production Worker.
