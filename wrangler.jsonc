@@ -3,6 +3,6 @@
   "compatibility_date": "2026-11-29",
   "assets": { "directory": "./storybook-static" },
   "workers_dev": true,
-  "preview_urls": false,
+  "preview_urls": true,
   "previews": {},
 }

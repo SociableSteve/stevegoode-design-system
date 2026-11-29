@@ -76,9 +76,12 @@ jobs:
             echo 'Skipping stale preview.'
             exit 0
           fi
-          result=$(npm exec -- wrangler preview --name "pr-$PR_NUMBER" --worker-name stevegoode-design-system --ignore-base-config --json --message "$HEAD_SHA")
-          url=$(jq -er '.preview.urls[0] | select(type == "string" and startswith("https://"))' <<< "$result")
-          [[ "$url" =~ ^https://[a-z0-9.-]+\.workers\.dev/?$ ]]
+          output=$(mktemp)
+          npm exec -- wrangler preview --name "pr-$PR_NUMBER" --worker-name stevegoode-design-system --ignore-base-config --json --message "$HEAD_SHA" > "$output"
+          url=$(node scripts/preview-response.mjs "$PR_NUMBER" < "$output")
+          index=$(mktemp)
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 15 --user-agent 'stevegoode-storybook-preview-ci/1.0' "${url%/}/index.json" -o "$index"
+          jq -e '.entries | type == "object"' "$index" >/dev/null
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Publish preview link
         if: steps.deploy.outputs.url != ''
