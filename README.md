@@ -44,6 +44,10 @@ Run `npm.cmd run format` to apply formatting and review the resulting diff. Chan
 
 The version in `package.json` is the source of truth. For a release-worthy change, run `npm.cmd version patch --no-git-tag-version` (or `minor`/`major` for the appropriate scope) and include both manifests in the pull request. After merging into `main`, successful quality and dependency checks prepare a GitHub draft release for the version, targeting the tested commit. Existing releases are left unchanged. Review the generated notes and intended commit, then publish the draft deliberately. No npm package or website is published by this workflow; a reuse licence is still pending. While the package is at version 0.x, breaking changes should be documented explicitly.
 
+### Storybook hosting
+
+Cloudflare Workers Static Assets hosts the prebuilt Storybook without a server or Worker script. CI validates the Wrangler configuration with a dry run; deployment downloads the exact static artifact from the successful checks job. It only runs on `main` after both required jobs pass and the repository variable `DEPLOY_STORYBOOK` is set to `true`. Create the `storybook-production` GitHub environment, add its `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable, and restrict deployments to `main`. Never commit credentials. After configuring the account and reviewing public publication, enable deployment and manually run Design system checks on `main`. Verify the `workers.dev` URL before attaching `design.stevegoode.dev`. Roll back through the Cloudflare deployment history if needed. No Git-connected Cloudflare build is required.
+
 ### Source layout
 
 - `src/styles.css`: semantic CSS tokens, theme handling, layout and component styles.
