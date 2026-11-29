@@ -4,4 +4,5 @@
   "assets": { "directory": "./storybook-static" },
   "workers_dev": true,
   "preview_urls": false,
+  "previews": {},
 }
