@@ -10,7 +10,7 @@ export type Domain = 'ai' | 'engineer' | 'dev';
 export type Appearance = 'system' | 'light' | 'dark';
 export const domainNames: Record<Domain, string> = {
   ai: 'AI effectiveness',
-  engineer: 'Engineering practice',
+  engineer: 'Engineering leadership',
   dev: 'Shared infrastructure',
 };
 
@@ -173,18 +173,26 @@ export function Masthead({
   domain = 'ai',
   links = [],
   appearanceControl,
+  homeHref,
 }: {
   domain?: Domain;
   links?: { label: string; href: string; current?: boolean }[];
   appearanceControl?: ReactNode;
+  homeHref?: string;
 }) {
   return (
     <header className="sg-masthead">
       <Container>
         <div className="sg-masthead-inner">
-          <div className="sg-wordmark">
-            Steve Goode<small>{domainNames[domain]}</small>
-          </div>
+          {homeHref ? (
+            <a className="sg-wordmark" href={homeHref}>
+              Steve Goode<small>{domainNames[domain]}</small>
+            </a>
+          ) : (
+            <div className="sg-wordmark">
+              Steve Goode<small>{domainNames[domain]}</small>
+            </div>
+          )}
           {links.length > 0 && (
             <nav aria-label="Main navigation">
               {links.map((link) => (
@@ -202,6 +210,115 @@ export function Masthead({
         </div>
       </Container>
     </header>
+  );
+}
+
+export type TopicItem = { title: string; summary: string; href?: string };
+export type ContributionItem = { title: string; summary: string; category: string; href: string };
+
+/** An author-led homepage. Content and destinations belong to the consuming site. */
+export function KnowledgeHome({
+  eyebrow,
+  title,
+  introduction,
+  author,
+  featured,
+  topics,
+  contributions,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  introduction: string;
+  author: string;
+  featured: ContributionItem;
+  topics: TopicItem[];
+  contributions: ContributionItem[];
+  children: ReactNode;
+}) {
+  return (
+    <div className="sg-knowledge-home">
+      <header className="sg-home-intro sg-home-grid">
+        <div>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <h1>{title}</h1>
+          <p className="sg-home-lede">{introduction}</p>
+        </div>
+        <aside className="sg-home-author" aria-label="About the author">
+          <strong>Hi, I’m Steve Goode.</strong>
+          <p>{author}</p>
+          <ActionLink href="#about">About me →</ActionLink>
+        </aside>
+      </header>
+      <div className="sg-home-discovery sg-home-grid">
+        <section id="start-here" aria-labelledby="sg-feature-heading">
+          <h2 className="sg-home-label" id="sg-feature-heading">
+            Recommended reading
+          </h2>
+          <article className="sg-feature">
+            <Eyebrow>{featured.category}</Eyebrow>
+            <h3>
+              <a href={featured.href}>{featured.title}</a>
+            </h3>
+            <p className="sg-summary">{featured.summary}</p>
+            <ActionLink href={featured.href}>Read the perspective →</ActionLink>
+          </article>
+        </section>
+        <section id="topics" aria-labelledby="sg-topics-heading">
+          <h2 className="sg-home-heading" id="sg-topics-heading">
+            Explore by topic
+          </h2>
+          <p className="sg-summary">Find the questions that matter to your team.</p>
+          <ul className="sg-topic-list">
+            {topics.map((topic) => (
+              <li key={topic.title}>
+                {topic.href ? (
+                  <a href={topic.href}>
+                    {topic.title} <span aria-hidden="true">→</span>
+                  </a>
+                ) : (
+                  <strong>
+                    {topic.title} <span className="sg-planned">Planned</span>
+                  </strong>
+                )}
+                <p>{topic.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <section
+        className="sg-home-section"
+        id="contributions"
+        aria-labelledby="sg-contributions-heading"
+      >
+        <h2 className="sg-home-heading" id="sg-contributions-heading">
+          Writing and practical guidance
+        </h2>
+        <p className="sg-summary">
+          From understanding the problem to taking a meaningful next step.
+        </p>
+        <ul className="sg-contribution-list">
+          {contributions.map((item) => (
+            <li key={item.href}>
+              <span className="sg-meta">{item.category}</span>
+              <div>
+                <a href={item.href}>
+                  {item.title} <span aria-hidden="true">→</span>
+                </a>
+                <p className="sg-summary">{item.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="sg-home-section" id="about" aria-labelledby="sg-about-heading">
+        <h2 className="sg-home-heading" id="sg-about-heading">
+          About me
+        </h2>
+        <div className="sg-home-about">{children}</div>
+      </section>
+    </div>
   );
 }
 export function FieldNote({

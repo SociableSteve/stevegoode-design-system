@@ -12,6 +12,12 @@ const light = parse(css.match(/\.sg-theme\s*\{([^}]+)\}/)[1]);
 const dark = parse(
   css.match(/\.sg-theme\[data-appearance\s*=\s*['"]?dark['"]?\]\s*\{([^}]+)\}/)[1],
 );
+const systemDark = parse(
+  css.match(
+    /@media \(prefers-color-scheme: dark\)\s*\{\s*\.sg-theme\[data-appearance='system'\]\s*\{([^}]+)\}/,
+  )[1],
+);
+const print = parse(css.match(/@media print\s*\{[^{}]+\{([^}]+)\}/)[1]);
 function luminance(hex) {
   const raw = hex.slice(1);
   const full = raw.length === 3 ? [...raw].map((c) => c + c).join('') : raw;
@@ -25,14 +31,19 @@ function contrast(a, b) {
   const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
-for (const [mode, palette] of Object.entries({ light, dark })) {
+for (const [mode, palette] of Object.entries({ light, dark, systemDark, print })) {
   test(`${mode}: text, links and control contrast`, () => {
     for (const bg of ['canvas', 'surface']) {
       for (const fg of ['ink', 'muted', 'ai', 'engineer', 'dev', 'caution'])
         assert.ok(contrast(palette[fg], palette[bg]) >= 4.5, `${fg} on ${bg}`);
+      assert.ok(contrast(palette.ink, palette[bg]) >= 7, `primary text on ${bg}`);
       assert.ok(contrast(palette.control, palette[bg]) >= 3);
     }
     for (const accent of ['ai', 'engineer', 'dev'])
       assert.ok(contrast(palette['on-accent'], palette[accent]) >= 4.5);
   });
 }
+test('system dark and print palettes retain the selected semantic colours', () => {
+  assert.deepEqual(systemDark, dark);
+  assert.deepEqual(print, { ...light, canvas: '#fff', surface: '#fff' });
+});
