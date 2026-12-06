@@ -28,9 +28,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 const links = [
-  { label: 'Start here', href: '#main' },
-  { label: 'Guidance', href: '#guidance' },
-  { label: 'Method', href: '#method' },
+  { label: 'Start here', href: '#start-here' },
+  { label: 'Topics', href: '#topics' },
+  { label: 'Contributions', href: '#contributions' },
 ];
 const evidence = (
   <EvidenceMargin
@@ -85,6 +85,12 @@ export const Home: Story = {
     </>
   ),
   play: async ({ canvas }) => {
+    const navigation = canvas.getByRole('navigation', { name: 'Main navigation' });
+    for (const link of navigation.querySelectorAll('a')) {
+      const destination = link.getAttribute('href');
+      await expect(destination).toMatch(/^#/);
+      await expect(navigation.ownerDocument.querySelector(destination!)).toBeInTheDocument();
+    }
     await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Building effective engineering organisations.',
     );

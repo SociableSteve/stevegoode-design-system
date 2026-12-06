@@ -599,7 +599,6 @@
     padding-block: 1.75rem 2.25rem;
   }
   .sg-masthead nav {
-    order: 3;
     flex-basis: 100%;
   }
   .sg-masthead-inner {
