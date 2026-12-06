@@ -1,14 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
-  ActionLink,
   Container,
   DecisionLens,
   EvidenceMargin,
   Eyebrow,
-  FieldNote,
+  KnowledgeHome,
   Masthead,
-  MethodSteps,
-  Section,
   Split,
   ExamplePlanner,
   Notice,
@@ -31,9 +28,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 const links = [
-  { label: 'Start here', href: '#main' },
-  { label: 'Guidance', href: '#guidance' },
-  { label: 'Method', href: '#method' },
+  { label: 'Start here', href: '#start-here' },
+  { label: 'Topics', href: '#topics' },
+  { label: 'Contributions', href: '#contributions' },
 ];
 const evidence = (
   <EvidenceMargin
@@ -45,73 +42,70 @@ const evidence = (
 export const Home: Story = {
   render: (_, context) => (
     <>
-      <a className="sg-skip" href="#main">
-        Skip to content
-      </a>
-      <Masthead domain={context.globals.domain as Domain} links={links} />
+      <nav aria-label="Skip navigation">
+        <a className="sg-skip" href="#main">
+          Skip to content
+        </a>
+      </nav>
+      <Masthead domain={context.globals.domain as Domain} homeHref="#main" links={links} />
       <Container>
         <main id="main">
-          <div className="sg-hero">
-            <Split
-              aside={
-                <>
-                  <Eyebrow>Working approach</Eyebrow>
-                  <h2 className="sg-compact-heading">From a decision to evidence</h2>
-                  <MethodSteps
-                    steps={[
-                      { title: 'Define the outcome' },
-                      { title: 'Establish the baseline' },
-                      { title: 'Evaluate the evidence' },
-                    ]}
-                  />
-                </>
-              }
-            >
-              <Eyebrow>Engineering practice</Eyebrow>
-              <h1>Beyond AI adoption. Towards AI effectiveness.</h1>
-              <p className="sg-lede">
-                Methods, experiments and guidance for engineering leaders introducing AI.
-              </p>
-              <div className="sg-actions">
-                <ActionLink variant="primary" href="#method">
-                  Explore the practical method
-                </ActionLink>
-                <ActionLink href="#guidance">Read the reasoning →</ActionLink>
-              </div>
-            </Split>
-          </div>
-          <Section id="guidance">
-            <div className="sg-stack">
-              <h2>From understanding to application</h2>
-              <div>
-                <FieldNote
-                  category="Perspective"
-                  title="What should AI adoption achieve?"
-                  summary="Distinguish usage from outcomes."
-                />
-                <FieldNote
-                  category="Method"
-                  title="Plan a bounded experiment"
-                  summary="Define outcome, baseline and review effort."
-                  href="#method"
-                />
-              </div>
-            </div>
-          </Section>
-          <Section id="method">
-            <DecisionLens
-              decision="Which workflow is worth testing?"
-              outcome="A bounded experiment plan."
-            />
-          </Section>
+          <KnowledgeHome
+            eyebrow="Engineering practice · Perspectives and practice"
+            title="Building effective engineering organisations."
+            introduction="Perspectives and practical methods for leaders improving delivery and developing teams."
+            author="I work across technical leadership, software delivery and engineering capability."
+            featured={{
+              category: 'Perspective · Illustrative',
+              title: 'Activity is not value',
+              summary: 'Understand the system, not just its output.',
+              href: '#contributions',
+            }}
+            topics={[
+              {
+                title: 'Delivery effectiveness',
+                summary: 'Understand constraints and flow.',
+                href: '#contributions',
+              },
+              { title: 'Technical leadership', summary: 'Develop judgement and capability.' },
+            ]}
+            contributions={[
+              {
+                category: 'Guide · Example',
+                title: 'Observe the workflow',
+                summary: 'Identify a constraint and inspect the evidence.',
+                href: '#about',
+              },
+            ]}
+          >
+            <p>Illustrative author introduction for this component.</p>
+          </KnowledgeHome>
         </main>
       </Container>
     </>
   ),
   play: async ({ canvas }) => {
+    const navigation = canvas.getByRole('navigation', { name: 'Main navigation' });
+    for (const link of navigation.querySelectorAll('a')) {
+      const destination = link.getAttribute('href');
+      await expect(destination).toMatch(/^#/);
+      await expect(navigation.ownerDocument.querySelector(destination!)).toBeInTheDocument();
+    }
+    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Building effective engineering organisations.',
+    );
+    await expect(canvas.getByRole('link', { name: 'Activity is not value' })).toHaveAttribute(
+      'href',
+      '#contributions',
+    );
+    await expect(canvas.getByText('Planned', { exact: true })).toBeVisible();
     await expect(
-      canvas.getByRole('heading', { level: 2, name: 'From a decision to evidence' }),
-    ).toBeVisible();
+      canvas.queryByRole('link', { name: 'Technical leadership' }),
+    ).not.toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: /Steve Goode/ })).toHaveAttribute(
+      'href',
+      '#main',
+    );
   },
 };
 export const Article: Story = {

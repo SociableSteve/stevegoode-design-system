@@ -21,7 +21,7 @@ const meta = {
     },
   },
   render: () => (
-    <div className="sg-stack">
+    <main className="sg-stack">
       <h1>Review an engineering workflow</h1>
       <Split
         aside={
@@ -45,7 +45,7 @@ const meta = {
           <p id="next">Next step</p>
         </div>
       </Split>
-    </div>
+    </main>
   ),
 } satisfies Meta;
 export default meta;

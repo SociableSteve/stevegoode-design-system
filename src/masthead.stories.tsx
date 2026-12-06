@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Masthead } from './components';
+import { AppearanceSelect, Masthead } from './components';
+import { expect } from 'storybook/test';
 const meta = {
   title: 'Patterns/Masthead',
   component: Masthead,
@@ -23,4 +24,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Minimal: Story = { args: { links: [] } };
-export const Narrow: Story = { globals: { viewport: { value: 'small', isRotated: false } } };
+export const Narrow: Story = {
+  globals: { viewport: { value: 'small', isRotated: false } },
+  args: {
+    homeHref: '#home',
+    appearanceControl: <AppearanceSelect value="system" onChange={() => {}} />,
+  },
+  play: async ({ canvas }) => {
+    const navigation = canvas.getByRole('navigation', { name: 'Main navigation' });
+    const appearance = canvas.getByRole('combobox');
+    await expect(navigation.getBoundingClientRect().top).toBeLessThanOrEqual(
+      appearance.getBoundingClientRect().top,
+    );
+  },
+};

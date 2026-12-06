@@ -75,6 +75,8 @@ Cloudflare Workers Static Assets hosts the prebuilt Storybook without a server o
 
 ### Source layout
 
+The `KnowledgeHome` component supplies the shared author-led homepage layout. Sites provide their own introduction, featured perspective, active/planned topics, contributions and about content; `Masthead` supports an optional home link and appearance control. See **Layouts / Representative pages / Home** for a rendered example. The domain and appearance themes remain independent.
+
 - `src/styles.css`: semantic CSS tokens, theme handling, layout and component styles.
 - `src/components.tsx`: reusable components and isolated example planner; `src/index.ts` is the export surface.
 - `src/*.stories.tsx`: foundations, controls, evidence patterns and representative layouts.
