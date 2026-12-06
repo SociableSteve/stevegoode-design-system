@@ -269,7 +269,7 @@ export function KnowledgeHome({
             Explore by topic
           </h2>
           <p className="sg-summary">Find the questions that matter to your team.</p>
-          <ul className="sg-topic-list">
+          <ul className="sg-topic-list" role="list">
             {topics.map((topic) => (
               <li key={topic.title}>
                 {topic.href ? (
@@ -298,7 +298,7 @@ export function KnowledgeHome({
         <p className="sg-summary">
           From understanding the problem to taking a meaningful next step.
         </p>
-        <ul className="sg-contribution-list">
+        <ul className="sg-contribution-list" role="list">
           {contributions.map((item) => (
             <li key={item.href}>
               <span className="sg-meta">{item.category}</span>
